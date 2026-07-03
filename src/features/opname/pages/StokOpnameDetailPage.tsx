@@ -459,7 +459,9 @@ export function StokOpnameDetailPage({
         </Button>
         <div>
           <h1 className="text-xl font-bold text-brand-primary">
-            Detail Stok Opname
+            {opname?.status === "AKTIF"
+              ? "Sesi Stok Opname"
+              : "Detail Stok Opname"}
           </h1>
           <p className="text-sm text-muted-foreground">
             {opname?.tanggal_opname} —{" "}

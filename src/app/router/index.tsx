@@ -1,58 +1,74 @@
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom"
-import { Package, Layers, AlertTriangle, Tag, PackageX, Clock } from "lucide-react"
-import { useAuthStore } from "@/store/authStore"
-import { AppShell } from "@/app/layouts/AppShell"
-import { LoginPage } from "@/features/auth/pages/LoginPage"
-import { GantiPasswordPage } from "@/features/auth/pages/GantiPasswordPage"
-import { KategoriPage } from "@/features/kategori/pages/KategoriPage"
-import { ProdukPage } from "@/features/produk/pages/ProdukPage"
-import { StokMasukPage } from "@/features/stok-masuk/pages/StokMasukPage"
-import { StokKeluarPage } from "@/features/stok-keluar/pages/StokKeluarPage"
-import { MonitoringStokPage } from "@/features/monitoring/pages/MonitoringStokPage"
-import { StokOpnamePage } from "@/features/opname/pages/StokOpnamePage"
-import { LaporanStokPage } from "@/features/laporan/pages/LaporanStokPage"
-import { useMonitoring } from "@/features/monitoring/hooks/useMonitoring"
-import { useKategoriList } from "@/features/kategori/hooks/useKategori"
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+} from "react-router-dom";
+import {
+  Package,
+  Layers,
+  AlertTriangle,
+  Tag,
+  PackageX,
+  Clock,
+} from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
+import { AppShell } from "@/app/layouts/AppShell";
+import { LoginPage } from "@/features/auth/pages/LoginPage";
+import { GantiPasswordPage } from "@/features/auth/pages/GantiPasswordPage";
+import { KategoriPage } from "@/features/kategori/pages/KategoriPage";
+import { ProdukPage } from "@/features/produk/pages/ProdukPage";
+import { StokMasukPage } from "@/features/stok-masuk/pages/StokMasukPage";
+import { StokKeluarPage } from "@/features/stok-keluar/pages/StokKeluarPage";
+import { MonitoringStokPage } from "@/features/monitoring/pages/MonitoringStokPage";
+import { StokOpnamePage } from "@/features/opname/pages/StokOpnamePage";
+import { LaporanStokPage } from "@/features/laporan/pages/LaporanStokPage";
+import { useMonitoring } from "@/features/monitoring/hooks/useMonitoring";
+import { useKategoriList } from "@/features/kategori/hooks/useKategori";
+import { useProdukList } from "@/features/produk/hooks/useProduk";
 
 function DashboardPage() {
-  const { user } = useAuthStore()
-  const { data: items = [], isLoading: loadingMonitoring } = useMonitoring()
-  const { data: kategoriList = [], isLoading: loadingKategori } = useKategoriList()
+  const { user } = useAuthStore();
+  const { data: items = [], isLoading: loadingMonitoring } = useMonitoring();
+  const { data: kategoriList = [], isLoading: loadingKategori } =
+    useKategoriList();
+  const { data: produkList = [], isLoading: loadingProduk } = useProdukList();
 
-  const isLoading = loadingMonitoring || loadingKategori
+  const isLoading = loadingMonitoring || loadingKategori || loadingProduk;
 
   // Total kategori
-  const totalKategori = kategoriList.length
+  const totalKategori = kategoriList.length;
 
-  // Total produk (unik dari monitoring)
-  const totalProduk = items.length
+  // Total produk terdaftar
+  const totalProduk = produkList.length;
 
   // Total batch aktif
-  const totalBatch = items.reduce((sum, p) => sum + p.batches.length, 0)
+  const totalBatch = items.reduce((sum, p) => sum + p.batches.length, 0);
 
   // Total batch expired (indikator_expired = KADALUWARSA, dihitung real-time)
   const totalProdukExpired = items.reduce(
     (sum, p) =>
-      sum + p.batches.filter((b) => b.indikator_expired === "KADALUWARSA").length,
-    0
-  )
+      sum +
+      p.batches.filter((b) => b.indikator_expired === "KADALUWARSA").length,
+    0,
+  );
 
   // Total BUD expired (kemasan terbuka dengan status_bud = KADALUWARSA)
   const totalBudExpired = items.reduce(
     (sum, p) =>
       sum +
-      p.batches.filter(
-        (b) => b.kemasan_terbuka?.status_bud === "KADALUWARSA"
-      ).length,
-    0
-  )
+      p.batches.filter((b) => b.kemasan_terbuka?.status_bud === "KADALUWARSA")
+        .length,
+    0,
+  );
 
   // Total item warning (mendekati expired, belum kadaluwarsa)
   const totalItemWarning = items.reduce(
     (sum, p) =>
       sum + p.batches.filter((b) => b.indikator_expired === "MENDEKATI").length,
-    0
-  )
+    0,
+  );
 
   const cards = [
     {
@@ -97,7 +113,7 @@ function DashboardPage() {
       color: "text-orange-500",
       bg: "bg-orange-50",
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -112,7 +128,7 @@ function DashboardPage() {
       {/* Kartu ringkasan */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {cards.map((card) => {
-          const Icon = card.icon
+          const Icon = card.icon;
           return (
             <div
               key={card.label}
@@ -126,26 +142,28 @@ function DashboardPage() {
                 {isLoading ? (
                   <div className="h-7 w-12 animate-pulse rounded bg-gray-200 mt-1" />
                 ) : (
-                  <p className={`text-2xl font-bold ${card.color}`}>{card.value}</p>
+                  <p className={`text-2xl font-bold ${card.color}`}>
+                    {card.value}
+                  </p>
                 )}
               </div>
             </div>
-          )
+          );
         })}
       </div>
     </div>
-  )
+  );
 }
 
 function ProtectedRoute() {
-  const { isAuthenticated, isDefaultPassword } = useAuthStore()
-  if (!isAuthenticated) return <Navigate to="/login" replace />
-  if (isDefaultPassword) return <Navigate to="/ganti-password" replace />
-  return <Outlet />
+  const { isAuthenticated, isDefaultPassword } = useAuthStore();
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (isDefaultPassword) return <Navigate to="/ganti-password" replace />;
+  return <Outlet />;
 }
 
 export function AppRouter() {
-  const { isAuthenticated, isDefaultPassword } = useAuthStore()
+  const { isAuthenticated, isDefaultPassword } = useAuthStore();
 
   return (
     <BrowserRouter>
@@ -153,9 +171,11 @@ export function AppRouter() {
         <Route
           path="/login"
           element={
-            isAuthenticated && !isDefaultPassword
-              ? <Navigate to="/dashboard" replace />
-              : <LoginPage />
+            isAuthenticated && !isDefaultPassword ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <LoginPage />
+            )
           }
         />
         <Route path="/ganti-password" element={<GantiPasswordPage />} />
@@ -177,6 +197,5 @@ export function AppRouter() {
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
-
