@@ -143,310 +143,314 @@ export function StokOpnameDetailPage({
     const isPartialTab = activeTab === "partial_use";
     return (
       <div className="bg-white rounded-xl shadow-soft overflow-hidden mb-4">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 border-b border-gray-100">
-            <tr>
-              <th className="px-4 py-3 text-left font-semibold text-muted-foreground text-xs uppercase">
-                Produk
-              </th>
-              <th className="px-4 py-3 text-left font-semibold text-muted-foreground text-xs uppercase">
-                Batch
-              </th>
-              <th className="px-4 py-3 text-left font-semibold text-muted-foreground text-xs uppercase">
-                Expired
-              </th>
-              <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
-                Stok Sistem
-              </th>
-              <th className="px-4 py-3 text-center font-semibold text-muted-foreground text-xs uppercase w-36">
-                Stok Fisik
-              </th>
-              {isPartialTab && (
-                <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
-                  Selisih Kemasan
-                </th>
-              )}
-              {isPartialTab && (
-                <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
-                  Sisa Isi Terbuka Sistem
-                </th>
-              )}
-              {isPartialTab && (
-                <th className="px-4 py-3 text-center font-semibold text-muted-foreground text-xs uppercase w-36">
-                  Sisa Isi Terbuka Fisik
-                </th>
-              )}
-              {isPartialTab && (
-                <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
-                  Selisih Sisa Isi
-                </th>
-              )}
-              {!isPartialTab && (
-                <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
-                  Selisih
-                </th>
-              )}
-              <th className="px-4 py-3 text-left font-semibold text-muted-foreground text-xs uppercase">
-                Keterangan
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.length === 0 ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[640px]">
+            <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
-                <td
-                  colSpan={isPartialTab ? 10 : 7}
-                  className="px-4 py-8 text-center text-muted-foreground text-sm"
-                >
-                  Tidak ada item untuk tab ini
-                </td>
+                <th className="px-4 py-3 text-left font-semibold text-muted-foreground text-xs uppercase">
+                  Produk
+                </th>
+                <th className="px-4 py-3 text-left font-semibold text-muted-foreground text-xs uppercase">
+                  Batch
+                </th>
+                <th className="px-4 py-3 text-left font-semibold text-muted-foreground text-xs uppercase">
+                  Expired
+                </th>
+                <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
+                  Stok Sistem
+                </th>
+                <th className="px-4 py-3 text-center font-semibold text-muted-foreground text-xs uppercase w-36">
+                  Stok Fisik
+                </th>
+                {isPartialTab && (
+                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
+                    Selisih Kemasan
+                  </th>
+                )}
+                {isPartialTab && (
+                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
+                    Sisa Isi Terbuka Sistem
+                  </th>
+                )}
+                {isPartialTab && (
+                  <th className="px-4 py-3 text-center font-semibold text-muted-foreground text-xs uppercase w-36">
+                    Sisa Isi Terbuka Fisik
+                  </th>
+                )}
+                {isPartialTab && (
+                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
+                    Selisih Sisa Isi
+                  </th>
+                )}
+                {!isPartialTab && (
+                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground text-xs uppercase">
+                    Selisih
+                  </th>
+                )}
+                <th className="px-4 py-3 text-left font-semibold text-muted-foreground text-xs uppercase">
+                  Keterangan
+                </th>
               </tr>
-            ) : (
-              items.map((item) => {
-                const key = getKey(item);
-                const isPartial = item.pola_penggunaan === "PARTIAL_USE";
-                // Saat read-only (SELESAI/DIBATALKAN): pakai nilai dari backend
-                // Saat AKTIF: hitung real-time dari input user
-                const selisihK = isReadOnly
-                  ? (item.selisih ?? null)
-                  : getSelisihKemasan(item);
-                const selisihI = isReadOnly
-                  ? (item.selisih_sisa_isi ?? null)
-                  : getSelisihSisaIsi(item);
-                const hasSelisihK = selisihK !== null && selisihK !== 0;
-                const hasSelisihI = selisihI !== null && selisihI !== 0;
-                const hasSelisih = isPartial
-                  ? hasSelisihK || hasSelisihI
-                  : hasSelisihK;
-                const missingKet =
-                  hasSelisih && !inputs[key]?.keterangan?.trim();
-                // stok_sistem sudah = stok_kemasan untuk semua item dari backend
-                const stokSistem = item.stok_sistem;
-
-                return (
-                  <tr
-                    key={key}
-                    className={cn(
-                      "border-b border-gray-50 hover:bg-brand-bg-soft/50",
-                      hasSelisih && "bg-amber-50/30",
-                    )}
+            </thead>
+            <tbody>
+              {items.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={isPartialTab ? 10 : 7}
+                    className="px-4 py-8 text-center text-muted-foreground text-sm"
                   >
-                    <td className="px-4 py-3 font-medium">
-                      {item.nama_produk}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {item.kode_batch}
-                      {item.id_kemasan_terbuka && (
-                        <span className="ml-1 text-xs bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded">
-                          terbuka
-                        </span>
+                    Tidak ada item untuk tab ini
+                  </td>
+                </tr>
+              ) : (
+                items.map((item) => {
+                  const key = getKey(item);
+                  const isPartial = item.pola_penggunaan === "PARTIAL_USE";
+                  // Saat read-only (SELESAI/DIBATALKAN): pakai nilai dari backend
+                  // Saat AKTIF: hitung real-time dari input user
+                  const selisihK = isReadOnly
+                    ? (item.selisih ?? null)
+                    : getSelisihKemasan(item);
+                  const selisihI = isReadOnly
+                    ? (item.selisih_sisa_isi ?? null)
+                    : getSelisihSisaIsi(item);
+                  const hasSelisihK = selisihK !== null && selisihK !== 0;
+                  const hasSelisihI = selisihI !== null && selisihI !== 0;
+                  const hasSelisih = isPartial
+                    ? hasSelisihK || hasSelisihI
+                    : hasSelisihK;
+                  const missingKet =
+                    hasSelisih && !inputs[key]?.keterangan?.trim();
+                  // stok_sistem sudah = stok_kemasan untuk semua item dari backend
+                  const stokSistem = item.stok_sistem;
+
+                  return (
+                    <tr
+                      key={key}
+                      className={cn(
+                        "border-b border-gray-50 hover:bg-brand-bg-soft/50",
+                        hasSelisih && "bg-amber-50/30",
                       )}
-                    </td>
-                    <td className="px-4 py-3">{item.expired_date}</td>
-                    <td className="px-4 py-3 text-right font-medium">
-                      {stokSistem}{" "}
-                      <span className="text-xs text-muted-foreground">pcs</span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      {isReadOnly ? (
-                        <span>
-                          {item.stok_fisik ?? stokSistem}{" "}
-                          <span className="text-xs text-muted-foreground">
-                            pcs
-                          </span>
-                        </span>
-                      ) : (
-                        <div className="flex items-center gap-1">
-                          <Input
-                            type="number"
-                            min={0}
-                            className="h-8 w-24 text-center"
-                            value={inputs[key]?.stok_fisik ?? ""}
-                            onChange={(e) =>
-                              setInputs((prev) => ({
-                                ...prev,
-                                [key]: {
-                                  ...prev[key],
-                                  stok_fisik: e.target.value,
-                                },
-                              }))
-                            }
-                          />
-                          <span className="text-xs text-muted-foreground whitespace-nowrap">
-                            pcs
-                          </span>
-                        </div>
-                      )}
-                    </td>
-                    {/* Partial Use: Selisih Kemasan */}
-                    {isPartialTab && (
-                      <td className="px-4 py-3 text-right font-semibold">
-                        {selisihK !== null ? (
-                          <span
-                            className={cn(
-                              selisihK !== 0
-                                ? "text-destructive"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            {selisihK > 0 ? "+" : ""}
-                            {selisihK} pcs
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">
-                            —
+                    >
+                      <td className="px-4 py-3 font-medium">
+                        {item.nama_produk}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {item.kode_batch}
+                        {item.id_kemasan_terbuka && (
+                          <span className="ml-1 text-xs bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded">
+                            terbuka
                           </span>
                         )}
                       </td>
-                    )}
-                    {/* Partial Use: Sisa Isi Terbuka Sistem (read-only) */}
-                    {isPartialTab && (
+                      <td className="px-4 py-3">{item.expired_date}</td>
                       <td className="px-4 py-3 text-right font-medium">
-                        {item.id_kemasan_terbuka ? (
-                          <>
-                            {item.isi_tersisa?.toFixed(3) ?? "—"}{" "}
-                            <span className="text-xs text-muted-foreground">
-                              {item.satuan_isi}
-                            </span>
-                          </>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">
-                            —
-                          </span>
-                        )}
+                        {stokSistem}{" "}
+                        <span className="text-xs text-muted-foreground">
+                          pcs
+                        </span>
                       </td>
-                    )}
-                    {/* Partial Use: Sisa Isi Terbuka Fisik (input) */}
-                    {isPartialTab && (
                       <td className="px-4 py-3 text-center">
-                        {isPartial && item.id_kemasan_terbuka ? (
-                          isReadOnly ? (
-                            <span>
-                              {item.isi_tersisa?.toFixed(3) ?? "—"}{" "}
-                              <span className="text-xs text-muted-foreground">
-                                {item.satuan_isi}
-                              </span>
+                        {isReadOnly ? (
+                          <span>
+                            {item.stok_fisik ?? stokSistem}{" "}
+                            <span className="text-xs text-muted-foreground">
+                              pcs
                             </span>
-                          ) : (
-                            <div className="flex items-center gap-1">
-                              <Input
-                                type="number"
-                                step="0.001"
-                                min={0}
-                                className="h-8 w-24 text-center"
-                                value={inputs[key]?.sisa_isi_terbuka ?? ""}
-                                onChange={(e) =>
-                                  setInputs((prev) => ({
-                                    ...prev,
-                                    [key]: {
-                                      ...prev[key],
-                                      sisa_isi_terbuka: e.target.value,
-                                    },
-                                  }))
-                                }
-                              />
-                              <span className="text-xs text-muted-foreground whitespace-nowrap">
-                                {item.satuan_isi}
-                              </span>
-                            </div>
-                          )
-                        ) : (
-                          <span className="text-muted-foreground text-xs">
-                            —
-                          </span>
-                        )}
-                      </td>
-                    )}
-                    {/* Selisih column - different for Full vs Partial */}
-                    {!isPartialTab ? (
-                      <td className="px-4 py-3 text-right font-semibold">
-                        {selisihK !== null ? (
-                          <span
-                            className={cn(
-                              selisihK !== 0
-                                ? "text-destructive"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            {selisihK! > 0 ? "+" : ""}
-                            {selisihK} pcs
                           </span>
                         ) : (
-                          <span className="text-muted-foreground text-xs">
-                            —
-                          </span>
-                        )}
-                      </td>
-                    ) : (
-                      <td className="px-4 py-3 text-right font-semibold">
-                        {selisihI !== null ? (
-                          <span
-                            className={cn(
-                              selisihI !== 0
-                                ? "text-destructive"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            {selisihI! > 0 ? "+" : ""}
-                            {selisihI?.toFixed(3)} {item.satuan_isi}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">
-                            —
-                          </span>
-                        )}
-                      </td>
-                    )}
-                    {!isReadOnly ? (
-                      <td className="px-4 py-3">
-                        {hasSelisih ? (
-                          <div>
-                            <Textarea
-                              placeholder="Wajib diisi..."
-                              className={cn(
-                                "h-8 min-h-0 text-xs resize-none",
-                                missingKet && "border-destructive",
-                              )}
-                              value={inputs[key]?.keterangan ?? ""}
+                          <div className="flex items-center gap-1">
+                            <Input
+                              type="number"
+                              min={0}
+                              className="h-8 w-24 text-center"
+                              value={inputs[key]?.stok_fisik ?? ""}
                               onChange={(e) =>
                                 setInputs((prev) => ({
                                   ...prev,
                                   [key]: {
                                     ...prev[key],
-                                    keterangan: e.target.value,
+                                    stok_fisik: e.target.value,
                                   },
                                 }))
                               }
                             />
-                            {missingKet && (
-                              <p className="text-xs text-destructive mt-0.5">
-                                Wajib diisi
-                              </p>
-                            )}
+                            <span className="text-xs text-muted-foreground whitespace-nowrap">
+                              pcs
+                            </span>
                           </div>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">
-                            —
-                          </span>
                         )}
                       </td>
-                    ) : (
-                      <td className="px-4 py-3 text-sm">
-                        {item.keterangan ? (
-                          <span>{item.keterangan}</span>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">
-                            —
-                          </span>
-                        )}
-                      </td>
-                    )}
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                      {/* Partial Use: Selisih Kemasan */}
+                      {isPartialTab && (
+                        <td className="px-4 py-3 text-right font-semibold">
+                          {selisihK !== null ? (
+                            <span
+                              className={cn(
+                                selisihK !== 0
+                                  ? "text-destructive"
+                                  : "text-muted-foreground",
+                              )}
+                            >
+                              {selisihK > 0 ? "+" : ""}
+                              {selisihK} pcs
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </td>
+                      )}
+                      {/* Partial Use: Sisa Isi Terbuka Sistem (read-only) */}
+                      {isPartialTab && (
+                        <td className="px-4 py-3 text-right font-medium">
+                          {item.id_kemasan_terbuka ? (
+                            <>
+                              {item.isi_tersisa?.toFixed(3) ?? "—"}{" "}
+                              <span className="text-xs text-muted-foreground">
+                                {item.satuan_isi}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </td>
+                      )}
+                      {/* Partial Use: Sisa Isi Terbuka Fisik (input) */}
+                      {isPartialTab && (
+                        <td className="px-4 py-3 text-center">
+                          {isPartial && item.id_kemasan_terbuka ? (
+                            isReadOnly ? (
+                              <span>
+                                {item.isi_tersisa?.toFixed(3) ?? "—"}{" "}
+                                <span className="text-xs text-muted-foreground">
+                                  {item.satuan_isi}
+                                </span>
+                              </span>
+                            ) : (
+                              <div className="flex items-center gap-1">
+                                <Input
+                                  type="number"
+                                  step="0.001"
+                                  min={0}
+                                  className="h-8 w-24 text-center"
+                                  value={inputs[key]?.sisa_isi_terbuka ?? ""}
+                                  onChange={(e) =>
+                                    setInputs((prev) => ({
+                                      ...prev,
+                                      [key]: {
+                                        ...prev[key],
+                                        sisa_isi_terbuka: e.target.value,
+                                      },
+                                    }))
+                                  }
+                                />
+                                <span className="text-xs text-muted-foreground whitespace-nowrap">
+                                  {item.satuan_isi}
+                                </span>
+                              </div>
+                            )
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </td>
+                      )}
+                      {/* Selisih column - different for Full vs Partial */}
+                      {!isPartialTab ? (
+                        <td className="px-4 py-3 text-right font-semibold">
+                          {selisihK !== null ? (
+                            <span
+                              className={cn(
+                                selisihK !== 0
+                                  ? "text-destructive"
+                                  : "text-muted-foreground",
+                              )}
+                            >
+                              {selisihK! > 0 ? "+" : ""}
+                              {selisihK} pcs
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </td>
+                      ) : (
+                        <td className="px-4 py-3 text-right font-semibold">
+                          {selisihI !== null ? (
+                            <span
+                              className={cn(
+                                selisihI !== 0
+                                  ? "text-destructive"
+                                  : "text-muted-foreground",
+                              )}
+                            >
+                              {selisihI! > 0 ? "+" : ""}
+                              {selisihI?.toFixed(3)} {item.satuan_isi}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </td>
+                      )}
+                      {!isReadOnly ? (
+                        <td className="px-4 py-3">
+                          {hasSelisih ? (
+                            <div>
+                              <Textarea
+                                placeholder="Wajib diisi..."
+                                className={cn(
+                                  "h-8 min-h-0 text-xs resize-none",
+                                  missingKet && "border-destructive",
+                                )}
+                                value={inputs[key]?.keterangan ?? ""}
+                                onChange={(e) =>
+                                  setInputs((prev) => ({
+                                    ...prev,
+                                    [key]: {
+                                      ...prev[key],
+                                      keterangan: e.target.value,
+                                    },
+                                  }))
+                                }
+                              />
+                              {missingKet && (
+                                <p className="text-xs text-destructive mt-0.5">
+                                  Wajib diisi
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </td>
+                      ) : (
+                        <td className="px-4 py-3 text-sm">
+                          {item.keterangan ? (
+                            <span>{item.keterangan}</span>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   };
